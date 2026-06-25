@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGE - Painel de Controle de Estoque</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0d1117;       /* Fundo escuro premium */
+            --bg-snow: #161b22;       /* Cards em tom grafite escuro */
+            --bg-pure-white: #21262d; /* Inputs e cabeçalhos em tom contrastante */
+            --azul-claro: #58a6ff;    /* Azul Neon/Elétrico para links e foco */
+            --azul-claro-hover: #1f6feb;
+            --azul-claro-soft: rgba(56, 139, 253, 0.15);
+            --verde-limao: #2ea44f;   /* Verde Esmeralda Premium */
+            --verde-limao-dark: #238636;
+            --verde-limao-soft: rgba(46, 164, 79, 0.15);
+            --coral-red: #f85149;     /* Vermelho suave para alertas */
+            --border-color: #30363d;  /* Linhas divisórias discretas estilo GitHub */
+            --text-main: #f0f6fc;     /* Branco Neve para máxima leitura */
+            --text-muted: #8b949e;    /* Cinza claro para textos secundários */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+            align-items: center;
+            justify-content: flex-start;
+            transition: all 0.3s ease;
+        }
+
+        /* CONTAINER PRINCIPAL DO SISTEMA */
+        #conteudo-sistema {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 12px;
+            gap: 12px;
+            padding-bottom: 60px;
+        }
+
+        #conteudo-sistema.modo-app {
+            max-width: 1280px;
+            margin-top: 0;
+        }
+
+        /* NAVBAR PREMIUM */
+        header {
+            background: var(--bg-snow);
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-color);
+        }
+
+        .header-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        header h1 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .tag-excel {
+            background-color: var(--azul-claro-soft);
+            color: var(--azul-claro);
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .view-toggle-container {
+            display: flex;
+            background: var(--bg-pure-white);
+            border: 1px solid var(--border-color);
+            padding: 2px;
+            border-radius: 6px;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toggle-btn.active { background-color: var(--azul-claro); color: #0d1117; }
+
+        /* PAINEL DE METRICAS (KPI DASHBOARD) */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .kpi-card {
+            background: var(--bg-snow);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-title {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* GRID REESTRUTURADO */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* CARDS ESTILO DASHBOARD MODERNO */
+        .panel {
+            background: var(--bg-snow);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* BOTÃO CONTROLADOR DO BANCO */
+        .btn-toggle-banco {
+            background-color: var(--bg-pure-white);
+            color: var(--azul-claro);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-toggle-banco:hover {
+            background-color: var(--azul-claro-soft);
+        }
+
+        /* AREA COLAPSÁVEL DO BANCO DE DADOS */
+        .banco-colapsavel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .banco-colapsavel.aberto {
+            max-height: 350px;
+        }
+
+        /* TABELA PREMIUM RESPONSIVA */
+        .table-wrapper { 
+            overflow-x: auto; 
+            background: transparent; 
+            max-height: 300px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 500px; }
+        th {
+            background-color: var(--bg-pure-white);
+            color: var(--text-main);
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); }
+        tr:hover td { color: var(--text-main); background-color: rgba(255, 255, 255, 0.02); }
+
+        /* FORMULÁRIOS E INPUTS */
+        .form-grid { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+        label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--bg-pure-white);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--azul-claro);
+            background-color: var(--bg-snow);
+        }
+
+        /* BOTÕES */
+        .btn-excel {
+            background-color: var(--verde-limao);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-excel:hover { background-color: var(--verde-limao-dark); }
+        .btn-saida { background: transparent; border: 1px solid var(--coral-red); color: var(--coral-red); }
+        .btn-saida:hover { background: rgba(248, 81, 73, 0.1); }
+
+        .btn-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 6px;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        /* COMPONENTE DE FÓRMULAS */
+        .search-container { background: rgba(0, 0, 0, 0.1); padding: 12px 16px; border-bottom: 1px solid var(--border-color); }
+        .formula-dashboard-grid {
+            padding: 14px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .formula-card {
+            background: var(--bg-pure-white);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .formula-box {
+            background: rgba(0,0,0,0.2);
+            font-family: monospace;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow-x: auto;
+            border-left: 2px solid var(--azul-claro);
+        }
+
+        .result-display {
+            padding: 6px 10px;
+            background-color: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* BADGES */
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 2em; font-size: 10px; font-weight: 600; }
+        .bg-sucesso { background-color: var(--verde-limao-soft); color: #56d364; border: 1px solid rgba(46, 164, 79, 0.4); }
+        .bg-alerta { background-color: rgba(210, 153, 34, 0.15); color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.4); }
+        .bg-info { background-color: var(--azul-claro-soft); color: var(--azul-claro); border: 1px solid rgba(88, 166, 255, 0.4); }
+
+        /* FOOTER */
+        footer {
+            background-color: var(--bg-snow);
+            color: var(--text-muted);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 11px;
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+        .footer-right { display: flex; align-items: center; gap: 12px; }
+        .user-name { color: var(--azul-claro); font-weight: 600; }
+
+        /* TOAST */
+        .toast-notificacao {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50px);
+            background-color: var(--azul-claro);
+            color: #0d1117;
+            padding: 10px 20px;
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+            font-size: 13px;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .toast-notificacao.mostrar { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* MEDIA QUERIES PARA DESKTOP */
+        @media (min-width: 769px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* MEDIA QUERIES PARA CELULAR */
+        @media (max-width: 768px) {
+            body { overflow-y: auto; }
+            .kpi-container { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .kpi-card { padding: 8px 10px; }
+            .kpi-value { font-size: 14px; }
+            .formula-dashboard-grid { grid-template-columns: 1fr; gap: 8px; }
+            .footer-left { display: none; }
+            footer { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="conteudo-sistema" class="modo-site">
+        <div id="toast" class="toast-notificacao"></div>
+
+        <header>
+            <div class="header-title-area">
+                <span class="tag-excel">Snow Matrix</span>
+                <h1>Smart Stock</h1>
+            </div>
+
+            <div class="view-toggle-container">
+                <button type="button" id="btn-modo-site" class="toggle-btn active" onclick="mudarVisualizacao('site')">
+                    🌐 Site
+                </button>
+                <button type="button" id="btn-modo-app" class="toggle-btn" onclick="mudarVisualizacao('app')">
+                    📱 App
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD KPI -->
+        <div class="kpi-container">
+            <div class="kpi-card" style="border-top: 2px solid var(--azul-claro);">
+                <span class="kpi-title">Produtos</span>
+                <span class="kpi-value" id="kpi-total-itens">0</span>
+            </div>
+            <div class="kpi-card" style="border-top: 2px solid var(--verde-limao);">
+                <span class="kpi-title">Patrimônio</span>
+                <span class="kpi-value" id="kpi-valor-estoque">R$ 0</span>
+            </div>
+            <div class="kpi-card" style="border-top: 2px solid #ffaa00;">
+                <span class="kpi-title">Categorias</span>
+                <span class="kpi-value" id="kpi-categorias">0</span>
+            </div>
+            <div class="kpi-card" style="border-top: 2px solid var(--coral-red);">
+                <span class="kpi-title">Alertas</span>
+                <span class="kpi-value" id="kpi-alertas" style="color: #ff6e67;">0</span>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <!-- BANCO DE DADOS PRINCIPAL (MENOS VISÍVEL / COLAPSÁVEL) -->
+            <div class="left-panel">
+                <div class="panel database-panel">
+                    <div class="panel-header" style="border-left: 3px solid var(--azul-claro); padding-left: 12px;">
+                        <span>Matriz_Produtos (Oculto)</span>
+                        <button type="button" class="btn-toggle-banco" id="btn-toggle-banco" onclick="toggleBancoDados()">📁 Ver Banco de Dados</button>
+                    </div>
+                    <div class="banco-colapsavel" id="banco-secao">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                       <th>ID (Col 1)</th>
+                                       <th>Produto (Col 2)</th>
+                                       <th>Categoria (Col 3)</th>
+                                       <th>Estoque (Col 4)</th>
+                                       <th>Preço (Col 5)</th>
+                                       <th style="text-align: center; width: 80px;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dados-produtos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAINÉIS OPERACIONAIS -->
+            <div class="right-panel">
+                <!-- Entrada -->
+                <div class="panel">
+                    <div class="panel-header" id="titulo-formulario" style="border-left: 3px solid var(--verde-limao); padding-left: 12px;">Nova Entrada</div>
+                    <form id="form-cadastro" onsubmit="salvarProduto(event)" class="form-grid">
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px;">
+                            <div>
+                                <label for="cad-id">ID</label>
+                                <input type="number" id="cad-id" required>
+                            </div>
+                            <div>
+                                <label for="cad-nome">Item</label>
+                                <input type="text" id="cad-nome" required>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label for="cad-categoria">Cat.</label>
+                                <input type="text" id="cad-categoria" required>
+                            </div>
+                            <div>
+                                <label for="cad-estoque">Qtd</label>
+                                <input type="number" id="cad-estoque" required>
+                            </div>
+                            <div>
+                                <label for="cad-preco">Preço</label>
+                                <input type="number" step="0.01" id="cad-preco" required>
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-salvar" class="btn-excel">Salvar Registro</button>
+                    </form>
+                </div>
+
+                <!-- Saída -->
+                <div class="panel">
+                    <div class="panel-header" style="border-left: 3px solid var(--coral-red); padding-left: 12px;">Saída de Estoque</div>
+                    <form id="form-saida" onsubmit="registrarSaida(event)" class="form-grid">
+                        <div>
+                            <label for="saida-produto-id">Produto</label>
+                            <select id="saida-produto-id" required onchange="atualizarMaxSaida()">
+                                <option value="">Selecione...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="saida-qtd">Quantidade <span id="txt-max-disponivel" style="font-weight:700; color:var(--azul-claro);"></span></label>
+                            <input type="number" id="saida-qtd" required min="1">
+                        </div>
+                        <button type="submit" class="btn-excel btn-saida">Confirmar Baixa</button>
+                    </form>
+                </div>
+
+                <!-- Fórmulas -->
+                <div class="panel">
+                    <div class="panel-header" style="border-left: 3px solid var(--azul-claro); padding-left: 12px;">Mecanismo de Fórmulas</div>
+                    
+                    <div class="search-container">
+                        <label for="input-busca-global">Filtro Dinâmico:</label>
+                        <input type="text" id="input-busca-global" placeholder="Filtre aqui..." oninput="processarBuscaGlobal()">
+                    </div>
+
+                    <div class="formula-dashboard-grid">
+                        <div class="formula-card">
+                            <label>PROCV</label>
+                            <div class="formula-box">=PROCV(Filtro; Matriz; 2)</div>
+                            <div class="result-display" id="res-procv">-</div>
+                        </div>
+
+                        <div class="formula-card">
+                            <label>PROCX</label>
+                            <div class="formula-box">=PROCX(Filtro; Nomes; Preço)</div>
+                            <div class="result-display" id="res-procx">-</div>
+                        </div>
+
+                        <div class="formula-card">
+                            <label>SOMASES</label>
+                            <div class="formula-box">=SOMASES(Estoque; Cat; Filtro)</div>
+                            <div class="result-display" id="res-somases">-</div>
+                        </div>
+
+                        <div class="formula-card">
+                            <label>Lógica SE</label>
+                            <div class="formula-box">=SE(Estoque&lt;15; "Alerta")</div>
+                            <div class="result-display" id="res-se">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-left">Status: Conectado</div>
+            <div class="footer-right">
+                <div class="footer-item"><span id="temp-ambiente" style="font-weight: 700;">24.5°C</span></div>
+                <div class="footer-item"><span id="data-relogio">00/00/0000 | 00:00:00</span></div>
+                <div class="footer-item"><span class="user-name">Tácio Alcantara</span></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() { emailjs.init("SUA_PUBLIC_KEY_AQUI"); })();
+
+        let produtos = JSON.parse(localStorage.getItem("sge_produtos")) || [
+            { id: 101, nome: "Computador Gamer Ryzen 5", categoria: "Computadores", estoque: 14, preco: 4200.00 },
+            { id: 102, nome: "MacBook Air M2", categoria: "Computadores", estoque: 8, preco: 8499.00 },
+            { id: 103, nome: "Smartphone Samsung", categoria: "Eletrônicos", estoque: 25, preco: 2499.00 },
+            { id: 104, nome: "Cadeira Ergonômica", categoria: "Móveis", estoque: 12, preco: 890.00 },
+            { id: 105, nome: "Teclado Mecânico RGB", categoria: "Acessórios", estoque: 40, preco: 350.00 }
+        ];
+
+        let idEmEdicao = null;
+
+        window.addEventListener("DOMContentLoaded", () => {
+            atualizarTela();
+            iniciarRelogio();
+            iniciarTermometro();
+        });
+
+        function toggleBancoDados() {
+            const secao = document.getElementById("banco-secao");
+            const btn = document.getElementById("btn-toggle-banco");
+            
+            if(secao.classList.contains("aberto")) {
+                secao.classList.remove("aberto");
+                btn.innerText = "📁 Ver Banco de Dados";
+            } else {
+                secao.classList.add("aberto");
+                btn.innerText = "📂 Ocultar Banco de Dados";
+            }
+        }
+
+        function mudarVisualizacao(modo) {
+            const container = document.getElementById("conteudo-sistema");
+            const btnSite = document.getElementById("btn-modo-site");
+            const btnApp = document.getElementById("btn-modo-app");
+
+            if (modo === 'app') {
+                container.classList.remove("modo-site"); container.classList.add("modo-app");
+                btnApp.classList.add("active"); btnSite.classList.remove("active");
+            } else {
+                container.classList.remove("modo-app"); container.classList.add("modo-site");
+                btnSite.classList.add("active"); btnApp.classList.remove("active");
+            }
+        }
+
+        function calcularMetricasDashboard() {
+            const totalItens = produtos.length;
+            const valorTotal = produtos.reduce((acc, p) => acc + (p.estoque * p.preco), 0);
+            const categoriasUnicas = [...new Set(produtos.map(p => p.categoria))].length;
+            const alertasReposicao = produtos.filter(p => p.estoque < 15).length;
+
+            document.getElementById("kpi-total-itens").innerText = totalItens;
+            document.getElementById("kpi-valor-estoque").innerText = "R$ " + valorTotal.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+            document.getElementById("kpi-categorias").innerText = categoriasUnicas;
+            document.getElementById("kpi-alertas").innerText = alertasReposicao;
+        }
+
+        function emitirSomVivo(tipoEfeito) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = tipoEfeito === 'cadastro' ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(tipoEfeito === 'cadastro' ? 523.25 : 587.33, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+                osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } catch (e) { console.log("Áudio indisponível."); }
+        }
+
+        function dispararNotificacaoTacio() {
+            const toast = document.getElementById("toast");
+            toast.innerText = `Sucesso!`;
+            toast.classList.add("mostrar");
+            setTimeout(() => { toast.classList.remove("mostrar"); }, 2000);
+        }
+
+        function atualizarTela() {
+            localStorage.setItem("sge_produtos", JSON.stringify(produtos));
+            const tbody = document.getElementById("dados-produtos");
+            const selectSaida = document.getElementById("saida-produto-id");
+            if(!tbody || !selectSaida) return;
+
+            const valorSelecionadoAnterior = selectSaida.value;
+            tbody.innerHTML = "";
+            selectSaida.innerHTML = '<option value="">Selecione...</option>';
+
+            produtos.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><b style="color: var(--text-main);">${p.nome}</b></td>
+                        <td><span class="badge bg-info">${p.categoria}</span></td>
+                        <td><b>${p.estoque}</b></td>
+                        <td>R$ ${p.preco.toFixed(2)}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-action" onclick="carregarParaEdicao(${p.id})">✏️</button>
+                            <button class="btn-action" onclick="apagarProduto(${p.id})">❌</button>
+                        </td>
+                    </tr>
+                `;
+                selectSaida.innerHTML += `<option value="${p.id}">${p.nome}</option>`;
+            });
+
+            if(valorSelecionadoAnterior) selectSaida.value = valorSelecionadoAnterior;
+            atualizarMaxSaida();
+            processarBuscaGlobal();
+            calcularMetricasDashboard();
+        }
+
+        function atualizarMaxSaida() {
+            const selectComponent = document.getElementById("saida-produto-id");
+            const txtMax = document.getElementById("txt-max-disponivel");
+            const inputQtd = document.getElementById("saida-qtd");
+
+            if (!selectComponent || !txtMax || !inputQtd) return;
+            const idSel = parseInt(selectComponent.value);
+            if (!idSel) { txtMax.innerText = ""; return; }
+
+            const p = produtos.find(prod => prod.id === idSel);
+            if (p) { txtMax.innerText = `(Disp: ${p.estoque})`; inputQtd.max = p.estoque; }
+        }
+
+        function carregarParaEdicao(id) {
+            const p = produtos.find(prod => prod.id === id);
+            if (!p) return;
+
+            idEmEdicao = id;
+            document.getElementById("cad-id").value = p.id;
+            document.getElementById("cad-nome").value = p.nome;
+            document.getElementById("cad-categoria").value = p.categoria;
+            document.getElementById("cad-estoque").value = p.estoque;
+            document.getElementById("cad-preco").value = p.preco;
+            document.getElementById("cad-id").disabled = true;
+            document.getElementById("titulo-formulario").innerText = "Editar (ID: " + id + ")";
+            document.getElementById("btn-salvar").innerText = "Atualizar";
+
+            // Abre a tabela automaticamente se o usuário for editar para ele ver o que mudou
+            const secao = document.getElementById("banco-secao");
+            const btn = document.getElementById("btn-toggle-banco");
+            secao.classList.add("aberto");
+            btn.innerText = "📂 Ocultar Banco de Dados";
+        }
+
+        function apagarProduto(id) {
+            if (confirm("Remover ID " + id + "?")) {
+                produtos = produtos.filter(p => p.id !== id);
+                emitirSomVivo('saida'); atualizarTela();
+            }
+        }
+
+        function salvarProduto(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById("cad-id").value);
+            const nome = document.getElementById("cad-nome").value.trim();
+            const categoria = document.getElementById("cad-categoria").value.trim();
+            const estoque = parseInt(document.getElementById("cad-estoque").value);
+            const preco = parseFloat(document.getElementById("cad-preco").value);
+
+            if (idEmEdicao !== null) {
+                const index = produtos.findIndex(p => p.id === idEmEdicao);
+                if (index !== -1) produtos[index] = { id: idEmEdicao, nome, categoria, estoque, preco };
+                idEmEdicao = null;
+                document.getElementById("cad-id").disabled = false;
+                document.getElementById("titulo-formulario").innerText = "Nova Entrada";
+                document.getElementById("btn-salvar").innerText = "Salvar Registro";
+            } else {
+                if (produtos.some(p => p.id === id)) { alert("ID já existe!"); return; }
+                produtos.push({ id, nome, categoria, estoque, preco });
+            }
+
+            document.getElementById("form-cadastro").reset();
+            emitirSomVivo('cadastro'); dispararNotificacaoTacio(); atualizarTela();
+        }
+
+        function registrarSaida(event) {
+            event.preventDefault();
+            const idSel = parseInt(document.getElementById("saida-produto-id").value);
+            const qtdSaida = parseInt(document.getElementById("saida-qtd").value);
+
+            const produto = produtos.find(p => p.id === idSel);
+            if (produto) {
+                if (qtdSaida > produto.estoque) { alert("Estoque insuficiente!"); return; }
+                produto.estoque -= qtdSaida;
+                document.getElementById("form-saida").reset();
+                emitirSomVivo('saida'); dispararNotificacaoTacio(); atualizarTela();
+            }
+        }
+
+        function processarBuscaGlobal() {
+            const filtro = document.getElementById("input-busca-global").value.trim().toLowerCase();
+            const resProcv = document.getElementById("res-procv");
+            const resProcx = document.getElementById("res-procx");
+            const resSomases = document.getElementById("res-somases");
+            const resSe = document.getElementById("res-se");
+
+            if (!filtro) {
+                resProcv.innerText = "-"; resProcx.innerText = "-"; resSomases.innerText = "-"; resSe.innerText = "-";
+                return;
+            }
+
+            const itemLocalizado = produtos.find(p => p.id.toString() === filtro || p.nome.toLowerCase().includes(filtro));
+
+            if (itemLocalizado) {
+                resProcv.innerText = itemLocalizado.nome;
+                resProcx.innerText = `R$ ${itemLocalizado.preco.toFixed(2)}`;
+                resSe.innerHTML = itemLocalizado.estoque < 15 ? `<span class="badge bg-alerta">Reposição</span>` : `<span class="badge bg-sucesso">Seguro</span>`;
+            } else {
+                resProcv.innerText = "#N/D"; resProcx.innerText = "#N/D"; resSe.innerText = "-";
+            }
+
+            const totalEstoqueCategoria = produtos.filter(p => p.categoria.toLowerCase().includes(filtro)).reduce((acc, p) => acc + p.estoque, 0);
+            resSomases.innerText = totalEstoqueCategoria > 0 ? `${totalEstoqueCategoria} un` : (itemLocalizado ? `${itemLocalizado.estoque} un` : "0");
+        }
+
+        function iniciarRelogio() {
+            setInterval(() => {
+                const agora = new Date();
+                const relogio = document.getElementById("data-relogio");
+                if(relogio) relogio.innerText = `${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`;
+            }, 1000);
+        }
+
+        function iniciarTermometro() {
+            setInterval(() => {
+                const termo = document.getElementById("temp-ambiente");
+                if(termo) termo.innerText = `${(24.5 + (Math.random() * 0.4 - 0.2)).toFixed(1)}°C`;
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
